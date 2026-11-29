@@ -2118,73 +2118,65 @@ async function loadCurrentProfile(){
   return data;
 }
 
-
 async function loadDashboard(){
 
   if(!currentUser){
-
     showPage("login");
-
     return;
   }
 
-  const profile =
-    await loadCurrentProfile();
-   await loadDashboardStats();
+  const profile = await loadCurrentProfile();
 
   if(!profile){
-
     message(
       "dashboardMessage",
       "Your profile could not be loaded.",
       "error"
     );
-
     return;
   }
 
+  const welcome = document.getElementById("welcomeName");
+  if(welcome){
+    welcome.textContent =
+      "Welcome, " + (profile.full_name || "SkillBridge User") + "!";
+  }
 
-  document.getElementById("welcomeName")
-    .textContent =
-    "Welcome, " +
-    (profile.full_name || "SkillBridge User") +
-    "!";
+  const profileName = document.getElementById("sbProfileName");
+  if(profileName){
+    profileName.textContent = profile.full_name || "SkillBridge User";
+  }
 
+  const type = document.getElementById("dashType");
+  if(type){
+    type.textContent =
+      profile.account_type === "client"
+        ? "Client / Employer"
+        : "Job Seeker";
+  }
 
-  document.getElementById("dashType")
-    .textContent =
-    profile.account_type === "client"
-      ? "Client / Employer"
-      : "Job Seeker";
+  const country = document.getElementById("dashCountry");
+  if(country){
+    country.textContent = profile.country || "Not set";
+  }
 
+  const skills = document.getElementById("dashSkills");
+  if(skills){
+    skills.textContent =
+      profile.skills && profile.skills.length
+        ? profile.skills.join(", ")
+        : "Not set";
+  }
 
-  document.getElementById("dashCountry")
-    .textContent =
-    profile.country || "Not set";
+  const trust = document.getElementById("dashTrust");
+  if(trust){
+    trust.textContent = profile.trust_score ?? 0;
+  }
 
-
-  document.getElementById("dashSkills")
-    .textContent =
-    profile.skills && profile.skills.length
-      ? profile.skills.join(", ")
-      : "Not set";
-
-
-  document.getElementById("dashTrust")
-  .textContent =
-  profile.trust_score === null ||
-  profile.trust_score === undefined
-    ? "New Account"
-    : profile.trust_score;
-
-
-document.getElementById("dashSkill")
-  .textContent =
-  profile.skill_score === null ||
-  profile.skill_score === undefined
-    ? 0
-    : profile.skill_score;
-
+  const skill = document.getElementById("dashSkill");
+  if(skill){
+    skill.textContent = profile.skill_score ?? 0;
+  }
 
   const complete =
     profile.full_name &&
@@ -2192,13 +2184,16 @@ document.getElementById("dashSkill")
     profile.skills &&
     profile.skills.length > 0;
 
+  const status = document.getElementById("profileStatus");
 
-  document.getElementById("profileStatus")
-    .innerHTML =
-    complete
-      ? `<span class="message success">✅ Profile Complete</span>`
-      : `<span class="message error">⚠️ Profile Incomplete</span>`;
+  if(status){
+    status.innerHTML = complete
+      ? '<span class="message success">✅ Profile Complete</span>'
+      : '<span class="message error">⚠️ Profile Incomplete</span>';
+  }
+
 }
+   
    /* =========================
    DASHBOARD STATISTICS
 ========================= */
