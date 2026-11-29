@@ -1138,7 +1138,7 @@ header nav button:hover {
     z-index: 200;
     display: flex;
     justify-content: space-around;
-    background: #123b30;
+    background: #11151c;
     padding: 9px 3px;
   }
 
@@ -1158,7 +1158,7 @@ header nav button:hover {
   }
 
   .sb-mobile-nav button.selected {
-    color: #edc65a;
+    color: #2585f5;
   }
    }
    
@@ -1555,35 +1555,40 @@ header nav button:hover {
 
   <!-- MOBILE NAVIGATION -->
 
-  <nav class="sb-mobile-nav">
+<nav class="sb-mobile-nav">
 
-    <button class="selected"
-            onclick="showPage('dashboard')">
-      <span>⌂</span>
-      Home
-    </button>
+  <button class="selected"
+          onclick="showPage('dashboard')">
+    <span>⌂</span>
+    Home
+  </button>
 
-    <button onclick="showPage('jobs')">
-      <span>🔍</span>
-      Jobs
-    </button>
+  <button onclick="showPage('jobs')">
+    <span>⌕</span>
+    Search
+  </button>
 
-    <button onclick="showPage('postjob')">
-      <span>＋</span>
-      Post
-    </button>
+  <button onclick="document.getElementById('clientJobsSection').scrollIntoView({behavior:'smooth'})">
+    <span>▣</span>
+    Work
+  </button>
 
-    <button onclick="document.getElementById('sbNotifications').scrollIntoView({behavior:'smooth'})">
-      <span>🔔</span>
-      Alerts
-    </button>
+  <button onclick="document.getElementById('applicantsSection').scrollIntoView({behavior:'smooth'})">
+    <span>♙</span>
+    People
+  </button>
 
-    <button onclick="showPage('profile')">
-      <span>👤</span>
-      Profile
-    </button>
+  <button onclick="showPage('postjob')">
+    <span>＋</span>
+    Post
+  </button>
 
-  </nav>
+  <button onclick="showPage('profile')">
+    <span>♙</span>
+    Account
+  </button>
+
+</nav>
 
 </section>
 
