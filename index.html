@@ -1344,7 +1344,6 @@ header nav button:hover {
 
 </section>
 
-
 <!-- DASHBOARD -->
 
 <section id="page-dashboard" class="hidden">
@@ -1518,60 +1517,241 @@ header nav button:hover {
           Loading notifications...
         </p>
 
-      </div>
+<!-- SKILLBRIDGE SOCIAL DASHBOARD -->
 
+<section id="page-dashboard" class="hidden">
+
+  <div class="sb-feed-topbar">
+
+    <div class="sb-feed-brand">
+      SkillBridge
     </div>
 
+    <div class="sb-top-actions">
 
-    <!-- CLIENT MY JOBS -->
+      <button class="sb-icon-btn"
+              onclick="showPage('jobs')">
+        🔍
+      </button>
 
-    <div
-      id="clientJobsSection"
-      class="card hidden"
-      style="margin-top:20px;"
-    >
+      <button class="sb-icon-btn"
+              onclick="document.getElementById('sbNotifications').scrollIntoView({behavior:'smooth'})">
+        🔔
+        <span id="sbUnreadBadge" class="sb-count hidden">0</span>
+      </button>
 
-      <h2>💼 My Jobs</h2>
-
-      <p>
-        Manage your jobs and view applications from Job Seekers.
-      </p>
-
-      <div id="clientJobsList">
-
-        <p>
-          Loading your jobs...
-        </p>
-
-      </div>
-
-    </div>
-
-
-    <!-- APPLICANTS -->
-
-    <div
-      id="applicantsSection"
-      class="card hidden"
-      style="margin-top:20px;"
-    >
-
-      <h2>👥 Applicants</h2>
-
-      <div id="applicantsList">
-
-        <p>
-          Select a job to view applicants.
-        </p>
-
-      </div>
+      <button class="sb-icon-btn"
+              onclick="showPage('profile')">
+        👤
+      </button>
 
     </div>
 
   </div>
 
-  </section>
+  <div class="sb-feed-heading">
 
+    <div>
+      <p class="sb-eyebrow">
+        WORK. SKILLS. TRUST. ANYWHERE.
+      </p>
+
+      <h2 id="welcomeName">Welcome!</h2>
+
+      <p>Discover trusted opportunities.</p>
+    </div>
+
+    <button class="sb-compose-btn"
+            onclick="showPage('postjob')">
+      ＋ Post Job
+    </button>
+
+  </div>
+
+  <div class="container">
+
+    <div id="dashboardMessage"></div>
+
+    <div class="sb-feed-layout">
+
+      <!-- MAIN FEED -->
+
+      <main class="sb-main-feed">
+
+        <div class="sb-feed-tabs">
+          <strong>Latest Opportunities</strong>
+
+          <button onclick="loadDashboardFeed()">
+            ↻ Refresh
+          </button>
+        </div>
+
+        <div id="dashboardFeed">
+          <div class="sb-feed-empty">
+            Loading opportunities...
+          </div>
+        </div>
+
+        <!-- NOTIFICATIONS -->
+
+        <div id="sbNotifications"
+             class="sb-notification-panel">
+
+          <h3>
+            🔔 Notifications
+            <span id="unreadNotificationsCount"></span>
+          </h3>
+
+          <div id="notificationsList">
+            Loading notifications...
+          </div>
+
+        </div>
+
+        <!-- CLIENT JOBS -->
+
+        <div id="clientJobsSection"
+             class="sb-side-card hidden">
+
+          <h3>💼 My Jobs</h3>
+
+          <p>Manage your posted jobs.</p>
+
+          <div id="clientJobsList"></div>
+
+        </div>
+
+        <!-- APPLICANTS -->
+
+        <div id="applicantsSection"
+             class="sb-side-card hidden">
+
+          <h3>👥 Applicants</h3>
+
+          <div id="applicantsList">
+            Select a job to view applicants.
+          </div>
+
+        </div>
+
+      </main>
+
+      <!-- PROFILE SIDEBAR -->
+
+      <aside class="sb-side-column">
+
+        <div class="sb-side-card">
+
+          <div class="sb-avatar">👤</div>
+
+          <h3 id="sbProfileName">
+            Your Profile
+          </h3>
+
+          <p id="dashType">
+            Account Type
+          </p>
+
+          <div class="sb-profile-stats">
+
+            <div>
+              <strong id="dashTrust">0</strong>
+              <span>Trust Score</span>
+            </div>
+
+            <div>
+              <strong id="dashSkill">0</strong>
+              <span>Skill Score</span>
+            </div>
+
+          </div>
+
+          <p class="sb-profile-detail">
+            <b>Country</b>
+            <span id="dashCountry">—</span>
+          </p>
+
+          <p class="sb-profile-detail">
+            <b>Skills</b>
+            <span id="dashSkills">—</span>
+          </p>
+
+          <div id="profileStatus"></div>
+
+          <button class="sb-outline-btn"
+                  onclick="showPage('profile')">
+            ✏️ Edit Profile
+          </button>
+
+        </div>
+
+        <!-- QUICK LINKS -->
+
+        <div class="sb-side-card">
+
+          <h3>Quick Access</h3>
+
+          <button class="sb-quick-link"
+                  onclick="showPage('jobs')">
+            🔍 Find Jobs
+          </button>
+
+          <button class="sb-quick-link"
+                  onclick="showPage('postjob')">
+            ＋ Post Job
+          </button>
+
+          <button class="sb-quick-link"
+                  onclick="showPage('safety')">
+            🛡️ Safety Center
+          </button>
+
+          <button class="sb-quick-link"
+                  onclick="logout()">
+            ↪ Logout
+          </button>
+
+        </div>
+
+      </aside>
+
+    </div>
+
+  </div>
+
+  <!-- MOBILE NAVIGATION -->
+
+  <nav class="sb-mobile-nav">
+
+    <button class="selected"
+            onclick="showPage('dashboard')">
+      <span>⌂</span>
+      Home
+    </button>
+
+    <button onclick="showPage('jobs')">
+      <span>🔍</span>
+      Jobs
+    </button>
+
+    <button onclick="showPage('postjob')">
+      <span>＋</span>
+      Post
+    </button>
+
+    <button onclick="document.getElementById('sbNotifications').scrollIntoView({behavior:'smooth'})">
+      <span>🔔</span>
+      Alerts
+    </button>
+
+    <button onclick="showPage('profile')">
+      <span>👤</span>
+      Profile
+    </button>
+
+  </nav>
+
+</section>
 
 <!-- PROFILE -->
 
