@@ -1950,9 +1950,10 @@ function showPage(page){
     loadJobs();
   }
 
-  if(page === "dashboard"){
-    loadDashboard();
-  }
+if(page === "dashboard"){
+  loadDashboard();
+  loadDashboardFeed();
+   }
 
   if(page === "profile"){
     loadProfile();
@@ -1964,6 +1965,114 @@ function showPage(page){
 }
 window.showPage = showPage;
 
+   
+/* =========================================
+   SKILLBRIDGE DASHBOARD JOB FEED
+========================================= */
+
+async function loadDashboardFeed(){
+
+  const feed = document.getElementById("dashboardFeed");
+
+  if(!feed) return;
+
+  feed.innerHTML = `
+    <div class="sb-feed-empty">
+      Loading latest opportunities...
+    </div>
+  `;
+
+  const { data, error } = await supabaseClient
+    .from("jobs")
+    .select("*")
+    .eq("status", "open")
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  if(error){
+
+    console.error("Dashboard feed error:", error);
+
+    feed.innerHTML = `
+      <div class="sb-feed-empty">
+        Unable to load jobs. Please refresh.
+      </div>
+    `;
+
+    return;
+  }
+
+  jobs = data || [];
+
+  if(jobs.length === 0){
+
+    feed.innerHTML = `
+      <div class="sb-feed-empty">
+        <h3>No opportunities yet</h3>
+        <p>New jobs will appear here when clients post them.</p>
+      </div>
+    `;
+
+    return;
+  }
+
+  feed.innerHTML = jobs.map((job, index) => {
+
+    const posted = job.created_at
+      ? new Date(job.created_at).toLocaleDateString()
+      : "Recently";
+
+    return `
+      <article class="sb-job-post">
+
+        <div class="sb-post-head">
+
+          <div class="sb-post-avatar">SB</div>
+
+          <div>
+            <strong>SkillBridge Opportunity</strong>
+            <small>${safe(posted)}</small>
+          </div>
+
+        </div>
+
+        <h3>${safe(job.title)}</h3>
+
+        <div class="sb-post-meta">
+
+          <span class="sb-post-tag">
+            ${safe(job.category || "General")}
+          </span>
+
+          <span class="sb-post-tag">
+            ${safe(job.currency || "NGN")}
+            ${safe(job.budget || "Negotiable")}
+          </span>
+
+        </div>
+
+        <p>
+          ${safe(job.description || "No description provided.")}
+        </p>
+
+        <div class="sb-post-footer">
+
+          <small>Open Opportunity</small>
+
+          <button class="sb-apply-btn"
+            onclick="openApply(${index})">
+            View & Apply
+          </button>
+
+        </div>
+
+      </article>
+    `;
+
+  }).join("");
+
+   }
+   
 /* =====================================================
    AUTH STATE
    ===================================================== */
