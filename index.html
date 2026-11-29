@@ -1186,28 +1186,45 @@ header nav button:hover {
     font-size: 12px;
   }
 
-  .sb-mobile-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 200;
-    display: flex;
-    justify-content: space-around;
-    background: #11151c;
-    padding: 9px 3px;
-  }
+.sb-mobile-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  align-items: center;
+  background: #11151c;
+  padding: 7px 3px;
+  width: 100%;
+  gap: 0;
+}
 
-  .sb-mobile-nav button {
-    border: 0;
-    background: transparent;
-    color: white;
-    font-size: 11px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-  }
+.sb-mobile-nav button {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: white;
+  font-size: 10px;
+  padding: 5px 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.sb-mobile-nav button span {
+  font-size: 19px;
+}
+
+.sb-mobile-nav button.selected {
+  color: #2585f5;
+   }
+   
 
   .sb-mobile-nav button span {
     font-size: 21px;
@@ -1225,26 +1242,6 @@ header nav button:hover {
 <body>
 
 <header>
-
-  <div class="logo">SkillBridge</div>
-
-  <nav id="navGuest">
-    <button onclick="showPage('home')">Home</button>
-    <button onclick="showPage('jobs')">Find Jobs</button>
-    <button onclick="showPage('login')">Login</button>
-    <button onclick="showPage('register')">Register</button>
-  </nav>
-
-  <nav id="navUser" class="hidden">
-    <button onclick="showPage('home')">Home</button>
-    <button onclick="showPage('jobs')">Find Jobs</button>
-    <button id="postJobNav" onclick="showPage('postjob')">Post Job</button>
-    <button onclick="showPage('dashboard')">Dashboard</button>
-    <button onclick="logout()">Logout</button>
-  </nav>
-
-</header>
-
 
 <!-- HOME -->
 
@@ -2125,33 +2122,16 @@ async function loadSession(){
   await refreshUI();
 }
 
-
 async function refreshUI(){
 
-  const guest =
-    document.getElementById("navGuest");
-
-  const userNav =
-    document.getElementById("navUser");
-
   if(currentUser){
-
-    guest.classList.add("hidden");
-    userNav.classList.remove("hidden");
-
     await loadCurrentProfile();
-
     await loadNotifications();
-
   }else{
-
-    guest.classList.remove("hidden");
-    userNav.classList.add("hidden");
-
     currentProfile = null;
   }
-}
 
+}
 
 /* =====================================================
    PROFILE
@@ -3620,10 +3600,15 @@ window.updateApplicationStatus =
 /* =====================================================
    START APP
 ===================================================== */
+loadSession().then(() => {
 
-loadSession();
+  if(currentUser){
+    showPage("dashboard");
+  }else{
+    showPage("login");
+  }
 
-showPage("home");
+});
 
 </script>
    
