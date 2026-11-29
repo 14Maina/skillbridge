@@ -901,6 +901,263 @@ header nav button:hover {
     padding: 13px;
   }
    }
+   
+/* =================================
+   SKILLBRIDGE SOCIAL DASHBOARD
+================================= */
+
+#page-dashboard {
+  background: #f3f6f4;
+  min-height: 100vh;
+  padding-bottom: 85px;
+}
+
+.sb-feed-topbar {
+  background: #123b30;
+  color: white;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.sb-feed-brand {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.sb-top-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.sb-icon-btn {
+  position: relative;
+  border: 0;
+  background: transparent;
+  color: white;
+  font-size: 23px;
+  padding: 7px;
+}
+
+.sb-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #e54861;
+  color: white;
+  border-radius: 20px;
+  font-size: 10px;
+  padding: 2px 5px;
+}
+
+.sb-feed-heading {
+  background: white;
+  padding: 25px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.sb-feed-heading h2 {
+  color: #123b30;
+  margin: 5px 0;
+}
+
+.sb-eyebrow {
+  color: #1d604b;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.sb-compose-btn,
+.sb-apply-btn {
+  background: #123b30;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 12px 16px;
+  font-weight: bold;
+}
+
+.sb-feed-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  padding: 20px;
+}
+
+.sb-job-post,
+.sb-side-card,
+.sb-notification-panel {
+  background: white;
+  border: 1px solid #e3ebe6;
+  border-radius: 13px;
+  padding: 18px;
+  margin-bottom: 15px;
+}
+
+.sb-post-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sb-post-avatar {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: #e7f0eb;
+  color: #123b30;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+.sb-post-head small {
+  display: block;
+  color: #718078;
+  margin-top: 4px;
+}
+
+.sb-job-post h3 {
+  color: #123b30;
+}
+
+.sb-job-post p {
+  color: #52625a;
+  line-height: 1.6;
+}
+
+.sb-post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sb-post-tag {
+  background: #e7f0eb;
+  color: #1d604b;
+  border-radius: 20px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.sb-post-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #e3ebe6;
+  padding-top: 13px;
+  margin-top: 15px;
+}
+
+.sb-post-footer small {
+  color: #718078;
+}
+
+.sb-profile-stats {
+  display: flex;
+  justify-content: space-around;
+  padding: 15px 0;
+  border-top: 1px solid #e3ebe6;
+  border-bottom: 1px solid #e3ebe6;
+}
+
+.sb-profile-stats strong,
+.sb-profile-stats span {
+  display: block;
+}
+
+.sb-profile-stats strong {
+  color: #123b30;
+  font-size: 20px;
+}
+
+.sb-profile-detail {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.sb-outline-btn,
+.sb-quick-link {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #e3ebe6;
+  border-radius: 8px;
+  background: white;
+  color: #123b30;
+  margin-top: 8px;
+}
+
+.sb-mobile-nav {
+  display: none;
+}
+
+@media(max-width:760px) {
+  .sb-feed-layout {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+  }
+
+  .sb-main-feed,
+  .sb-side-column {
+    width: 100%;
+  }
+
+  .sb-feed-heading {
+    padding: 20px 13px;
+  }
+
+  .sb-feed-heading h2 {
+    font-size: 19px;
+  }
+
+  .sb-compose-btn {
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .sb-mobile-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 200;
+    display: flex;
+    justify-content: space-around;
+    background: #123b30;
+    padding: 9px 3px;
+  }
+
+  .sb-mobile-nav button {
+    border: 0;
+    background: transparent;
+    color: white;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .sb-mobile-nav button span {
+    font-size: 21px;
+  }
+
+  .sb-mobile-nav button.selected {
+    color: #edc65a;
+  }
+   }
+   
    </style>
    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
