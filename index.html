@@ -1348,6 +1348,152 @@ input, select, textarea {
 footer {
   background: #080808 !important;
    }
+   
+/* SKILLBRIDGE FREELANCER-STYLE HOME */
+
+#page-home {
+  width: 100%;
+  padding: 18px 4%;
+  background: #0b0b0b;
+  color: #fff;
+}
+
+.sb-home-layout {
+  max-width: 1250px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(230px, .8fr);
+  gap: 20px;
+}
+
+.sb-home-banner {
+  background: linear-gradient(120deg, #123b30, #1d604b);
+  border: 1px solid #39745d;
+  border-radius: 18px;
+  padding: 30px;
+  margin-bottom: 22px;
+}
+
+.sb-home-banner h1 {
+  color: white !important;
+  font-size: clamp(27px, 5vw, 42px);
+  margin: 0 0 10px;
+}
+
+.sb-home-banner p {
+  color: #e1eee7 !important;
+}
+
+.sb-home-banner button {
+  background: #edc65a;
+  color: #111;
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 20px;
+  font-weight: 800;
+  margin: 8px 8px 0 0;
+}
+
+.sb-home-card {
+  background: #181818;
+  border: 1px solid #303030;
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.sb-home-card h2,
+.sb-home-card h3 {
+  color: white !important;
+}
+
+.sb-home-card p {
+  color: #bdbdbd !important;
+}
+
+.sb-home-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.sb-home-section-title button {
+  background: transparent;
+  color: #edc65a;
+  border: 0;
+  font-weight: 700;
+}
+
+.sb-skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.sb-skill-tags span {
+  background: #242424;
+  color: #edc65a;
+  border: 1px solid #414141;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+.sb-feed-post {
+  background: #181818;
+  border: 1px solid #303030;
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.sb-feed-post p {
+  color: #ccc !important;
+}
+
+.sb-feed-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.sb-feed-avatar {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #1d604b;
+  color: white;
+  font-weight: 800;
+}
+
+.sb-feed-author small {
+  color: #999;
+}
+
+.sb-home-side button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+@media(max-width: 700px) {
+  .sb-home-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sb-home-banner {
+    padding: 23px 18px;
+  }
+
+  #page-home {
+    padding: 12px 4%;
+  }
+   }
+   
    </style>
    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
