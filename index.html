@@ -3261,18 +3261,24 @@ async function loadNotifications(){
     return;
   }
 
-  if(!data || data.length === 0){
+ if(!data || data.length === 0){
 
-    if(countElement){
-      countElement.textContent = "";
-    }
-
-    list.innerHTML =
-      "<p>No notifications yet.</p>";
-
-    return;
+  if(countElement){
+    countElement.textContent = "";
   }
 
+  const badge = document.getElementById("sbUnreadBadge");
+
+  if(badge){
+    badge.textContent = "0";
+    badge.classList.add("hidden");
+  }
+
+  list.innerHTML =
+    "<p>No notifications yet.</p>";
+
+  return;
+ }
   const unreadCount =
     data.filter(
       notification => notification.is_read === false
