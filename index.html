@@ -2396,11 +2396,24 @@ function showPage(page) {
 
   if (page === "jobs") loadJobs();
 
-  if (page === "dashboard") {
-    closeDashboardPanels();
-    loadDashboard();
-    loadDashboardFeed();
-  }
+if (page === "dashboard") {
+  closeDashboardPanels();
+
+  const dashboard = document.getElementById("page-dashboard");
+  const main = dashboard.querySelector(".sb-main-feed");
+  const tabs = dashboard.querySelector(".sb-feed-tabs");
+  const feed = document.getElementById("dashboardFeed");
+
+  dashboard.classList.remove("sb-dashboard-panels-closed");
+
+  if (main) main.classList.remove("hidden");
+  if (tabs) tabs.classList.remove("hidden");
+  if (feed) feed.classList.remove("hidden");
+
+  loadDashboard();
+  loadDashboardFeed();
+}
+   
 
   if (page === "profile") loadProfile();
 
