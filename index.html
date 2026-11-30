@@ -1420,16 +1420,16 @@ header nav button:hover {
   </button>
 
   <button class="sb-icon-btn"
-          onclick="document.getElementById('sbNotifications').scrollIntoView({behavior:'smooth'})"
+          onclick="openDashboardNotifications()"
           title="Notifications">
-    ♧
+    🔔
     <span id="sbUnreadBadge" class="sb-count hidden">0</span>
   </button>
 
   <button class="sb-icon-btn"
-          onclick="showPage('safety')"
+          onclick="showPage('messages')"
           title="Messages">
-    ▢
+    ✉
   </button>
 
 </div>
