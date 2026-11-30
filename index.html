@@ -2011,8 +2011,8 @@ textarea::placeholder {
 
 <nav class="sb-mobile-nav">
 
-  <button class="selected"
-          onclick="openDashboardSection('dashboardFeed')"
+    <button class="selected"
+          onclick="openDashboardSection('dashboardFeed')">
     <span>⌂</span>
     Home
   </button>
@@ -2036,8 +2036,7 @@ textarea::placeholder {
     <span>＋</span>
     Post
   </button>
-
-  <button onclick="openDashboardSection('sbProfileCard')"
+  <button onclick="openDashboardSection('sbProfileCard')">
     <span>♙</span>
     Account
   </button>
@@ -2473,30 +2472,6 @@ async function openDashboardSection(sectionId) {
 
 window.openDashboardSection = openDashboardSection;
    
-   
-async function openDashboardSection(sectionId){
-
-  showPage("dashboard");
-
-  if(sectionId === "clientJobsSection"){
-    await loadClientJobs();
-  }
-
-  const section = document.getElementById(sectionId);
-
-  if(section){
-    section.classList.remove("hidden");
-
-    section.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  }
-
-}
-
-window.openDashboardSection = openDashboardSection;
-     
    
 /* =========================================
    SKILLBRIDGE DASHBOARD JOB FEED
