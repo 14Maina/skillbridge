@@ -1494,6 +1494,54 @@ footer {
   }
    }
    
+/* SKILLBRIDGE CLEAN BLACK INTERFACE */
+
+html,
+body,
+body > header,
+#page-home,
+#page-dashboard,
+.sb-feed-topbar,
+.sb-feed-heading,
+.sb-feed-layout,
+.sb-main-feed,
+.sb-side-column,
+.sb-mobile-nav {
+  background: #0b0b0b !important;
+  color: #f5f5f5 !important;
+}
+
+.sb-home-banner {
+  background: #181818 !important;
+  border: 1px solid #303030 !important;
+}
+
+/* Hide dashboard content until its icon is tapped */
+#page-dashboard.sb-dashboard-panels-closed .sb-feed-layout {
+  display: none !important;
+}
+
+#page-dashboard .sb-feed-heading,
+#page-dashboard .sb-dashboard-footer,
+#page-dashboard .sb-side-column > .sb-side-card:nth-child(2) {
+  display: none !important;
+}
+
+/* Icon-only navigation */
+.sb-mobile-nav {
+  background: #080808 !important;
+  border-top: 1px solid #303030 !important;
+}
+
+.sb-mobile-nav button {
+  font-size: 0 !important;
+  color: white !important;
+}
+
+.sb-mobile-nav button span {
+  font-size: 23px !important;
+   }
+   
    </style>
    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
@@ -1690,7 +1738,7 @@ footer {
 
 <!-- SKILLBRIDGE SOCIAL DASHBOARD -->
 
-<section id="page-dashboard" class="hidden">
+<section id="page-dashboard" class="hidden sb-dashboard-panels-closed">
 
   <div class="sb-feed-topbar">
 
@@ -1814,7 +1862,7 @@ footer {
 
       <aside class="sb-side-column">
 
-        <div class="sb-side-card">
+        <div id="sbProfileCard" class="sb-side-card hidden">
 
           <div class="sb-avatar">👤</div>
 
@@ -2239,79 +2287,126 @@ function message(elementId,text,type="success"){
    PAGE SYSTEM
    ===================================================== */
 
-function showPage(page){
+function closeDashboardPanels() {
+  const dashboard = document.getElementById("page-dashboard");
+  if (!dashboard) return;
 
+  dashboard.classList.add("sb-dashboard-panels-closed");
+
+  [
+    "dashboardFeed",
+    "sbNotifications",
+    "clientJobsSection",
+    "applicantsSection",
+    "sbProfileCard"
+  ].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("hidden");
+  });
+
+  const tabs = dashboard.querySelector(".sb-feed-tabs");
+  if (tabs) tabs.classList.add("hidden");
+
+  const main = dashboard.querySelector(".sb-main-feed");
+  if (main) main.classList.add("hidden");
+
+  const side = dashboard.querySelector(".sb-side-column");
+  if (side) side.classList.add("hidden");
+}
+
+function showPage(page) {
   const pages = [
-    "home",
-    "login",
-    "register",
-    "dashboard",
-    "profile",
-    "jobs",
-    "postjob",
-    "apply",
-    "safety",
-    "messages"
+    "home", "login", "register", "dashboard",
+    "profile", "jobs", "postjob", "apply",
+    "safety", "messages"
   ];
 
   pages.forEach(name => {
-
-    const el =
-      document.getElementById("page-" + name);
-
-    if(el){
-      el.classList.add("hidden");
-    }
-
+    const el = document.getElementById("page-" + name);
+    if (el) el.classList.add("hidden");
   });
 
+  const target = document.getElementById("page-" + page);
+  if (target) target.classList.remove("hidden");
 
-  const target =
-    document.getElementById("page-" + page);
+  if (page === "jobs") loadJobs();
 
-  if(target){
-    target.classList.remove("hidden");
+  if (page === "dashboard") {
+    closeDashboardPanels();
+    loadDashboard();
+    loadDashboardFeed();
   }
 
+  if (page === "profile") loadProfile();
 
-  if(page === "jobs"){
-    loadJobs();
-  }
-
-if(page === "dashboard"){
-  loadDashboard();
-  loadDashboardFeed();
-   }
-
-  if(page === "profile"){
-    loadProfile();
-  }
-
-  if(page === "postjob"){
-    checkCanPostJob();
-  }
+  if (page === "postjob") checkCanPostJob();
 }
+
 window.showPage = showPage;
 
-async function openDashboardNotifications(){
-
-  showPage("dashboard");
-
-  await loadNotifications();
-
-  const panel = document.getElementById("sbNotifications");
-
-  if(panel){
-    panel.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  }
-
+async function openDashboardNotifications() {
+  await openDashboardSection("sbNotifications");
 }
 
-window.openDashboardNotifications =
-  openDashboardNotifications;
+window.openDashboardNotifications = openDashboardNotifications;
+
+async function openDashboardSection(sectionId) {
+  showPage("dashboard");
+
+  const dashboard = document.getElementById("page-dashboard");
+  dashboard.classList.remove("sb-dashboard-panels-closed");
+
+  const main = dashboard.querySelector(".sb-main-feed");
+  const side = dashboard.querySelector(".sb-side-column");
+  const tabs = dashboard.querySelector(".sb-feed-tabs");
+
+  if (main) main.classList.add("hidden");
+  if (side) side.classList.add("hidden");
+
+  [
+    "dashboardFeed",
+    "sbNotifications",
+    "clientJobsSection",
+    "applicantsSection",
+    "sbProfileCard"
+  ].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("hidden");
+  });
+
+  if (tabs) tabs.classList.add("hidden");
+
+  if (sectionId === "dashboardFeed") {
+    main.classList.remove("hidden");
+    document.getElementById("dashboardFeed").classList.remove("hidden");
+    tabs.classList.remove("hidden");
+  }
+
+  if (sectionId === "sbNotifications") {
+    main.classList.remove("hidden");
+    document.getElementById("sbNotifications").classList.remove("hidden");
+    await loadNotifications();
+  }
+
+  if (sectionId === "clientJobsSection") {
+    main.classList.remove("hidden");
+    document.getElementById("clientJobsSection").classList.remove("hidden");
+    await loadClientJobs();
+  }
+
+  if (sectionId === "applicantsSection") {
+    main.classList.remove("hidden");
+    document.getElementById("applicantsSection").classList.remove("hidden");
+  }
+
+  if (sectionId === "sbProfileCard") {
+    side.classList.remove("hidden");
+    document.getElementById("sbProfileCard").classList.remove("hidden");
+  }
+}
+
+window.openDashboardSection = openDashboardSection;
+   
    
 async function openDashboardSection(sectionId){
 
