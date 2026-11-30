@@ -2011,6 +2011,29 @@ async function openDashboardNotifications(){
 window.openDashboardNotifications =
   openDashboardNotifications;
    
+async function openDashboardSection(sectionId){
+
+  showPage("dashboard");
+
+  if(sectionId === "clientJobsSection"){
+    await loadClientJobs();
+  }
+
+  const section = document.getElementById(sectionId);
+
+  if(section){
+    section.classList.remove("hidden");
+
+    section.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+
+}
+
+window.openDashboardSection = openDashboardSection;
+     
    
 /* =========================================
    SKILLBRIDGE DASHBOARD JOB FEED
@@ -3188,7 +3211,12 @@ async function loadNotifications(){
     data.filter(
       notification => notification.is_read === false
     ).length;
+const badge = document.getElementById("sbUnreadBadge");
 
+if(badge){
+  badge.textContent = unreadCount;
+  badge.classList.toggle("hidden", unreadCount === 0);
+   }
   if(countElement){
 
     countElement.textContent =
