@@ -1690,6 +1690,26 @@ header nav button:hover {
 
 </section>
 
+<!-- MESSAGES PAGE -->
+
+<section id="page-messages" class="hidden">
+  <div class="container">
+    <div class="card">
+      <h2>Messages</h2>
+      <p>Your conversations will appear here.</p>
+
+      <div id="messagesList">
+        <p>No conversations yet.</p>
+      </div>
+
+      <button class="btn secondary"
+              onclick="showPage('dashboard')">
+        Back to Dashboard
+      </button>
+    </div>
+  </div>
+</section>
+   
 <!-- PROFILE -->
 
 <section id="page-profile" class="hidden">
@@ -1994,7 +2014,8 @@ function showPage(page){
     "jobs",
     "postjob",
     "apply",
-    "safety"
+    "safety",
+    "messages"
   ];
 
   pages.forEach(name => {
