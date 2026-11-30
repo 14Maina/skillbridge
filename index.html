@@ -1502,70 +1502,98 @@ footer {
 
 <header>
 
-<!-- HOME -->
-
+<!-- NEW SKILLBRIDGE HOME -->
 <section id="page-home">
+  <div class="sb-home-layout">
 
-  <div class="hero">
+    <div class="sb-home-main">
 
-    <h1>Your Skills. Your Opportunity.</h1>
+      <div class="sb-home-banner">
+        <h1>Your Skills. Your Opportunity.</h1>
+        <p>
+          Discover opportunities, connect with clients
+          and build your future through honest work.
+        </p>
+        <button onclick="showPage('jobs')">
+          Find Opportunities
+        </button>
+        <button onclick="showPage('postjob')">
+          Post a Job
+        </button>
+      </div>
 
-    <p>
-      SkillBridge connects skilled people with clients
-      through honest, trusted and lawful work.
-    </p>
+      <div class="sb-home-card">
+        <div class="sb-home-section-title">
+          <h2>Latest Opportunities</h2>
+          <button onclick="showPage('jobs')">
+            View All →
+          </button>
+        </div>
+        <p>Find genuine jobs posted by clients on SkillBridge.</p>
+        <button class="btn" onclick="showPage('jobs')">
+          Explore Jobs
+        </button>
+      </div>
 
-    <button class="btn" onclick="showPage('jobs')">
-      Find Jobs
-    </button>
-
-    <button class="btn light" onclick="showPage('postjob')">
-      Post a Job
-    </button>
-
-  </div>
-
-  <div class="container">
-
-    <div class="card">
-
-      <h2>Popular Skills</h2>
-
-      <p>
-        <span class="badge">Graphic Design</span>
-        <span class="badge">Writing</span>
-        <span class="badge">Translation</span>
-        <span class="badge">Video Editing</span>
-        <span class="badge">Data Entry</span>
-        <span class="badge">Mathematics</span>
-        <span class="badge">Computer Skills</span>
-        <span class="badge">Virtual Assistance</span>
-      </p>
-
-    </div>
-
-    <div class="card">
-
-      <h2>SkillBridge Safety</h2>
-
-      <p>
-        We want SkillBridge to be a trusted marketplace.
-        Users should report suspicious jobs, scams and
-        suspicious accounts.
-      </p>
-
-      <button class="btn secondary"
-              onclick="showPage('safety')">
-        Safety Center
-      </button>
+      <div class="sb-feed-post">
+        <div class="sb-feed-author">
+          <div class="sb-feed-avatar">S</div>
+          <div>
+            <strong>SkillBridge Official</strong><br>
+            <small>Community Announcement</small>
+          </div>
+        </div>
+        <h3>Welcome to SkillBridge!</h3>
+        <p>
+          A trusted community for skilled workers and clients.
+          Discover opportunities, share your skills and build
+          professional trust.
+        </p>
+        <p>Work. Skills. Trust. Anywhere.</p>
+      </div>
 
     </div>
 
+    <aside class="sb-home-side">
+
+      <div class="sb-home-card">
+        <h3>Popular Skills</h3>
+        <div class="sb-skill-tags">
+          <span>Graphic Design</span>
+          <span>Writing</span>
+          <span>Translation</span>
+          <span>Video Editing</span>
+          <span>Data Entry</span>
+          <span>Mathematics</span>
+          <span>Computer Skills</span>
+          <span>Virtual Assistance</span>
+        </div>
+      </div>
+
+      <div class="sb-home-card">
+        <h3>SkillBridge Safety</h3>
+        <p>
+          Stay safe. Avoid scams. Choose honest
+          and lawful opportunities.
+        </p>
+        <button class="btn secondary"
+          onclick="showPage('safety')">
+          Safety Center
+        </button>
+      </div>
+
+      <div class="sb-home-card">
+        <h3>Grow with SkillBridge</h3>
+        <p>
+          Improve your skills and build your
+          professional reputation.
+        </p>
+      </div>
+
+    </aside>
   </div>
-
-</section>
-
-
+             </section>
+             
 <!-- LOGIN -->
 
 <section id="page-login" class="hidden">
