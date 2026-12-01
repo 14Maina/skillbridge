@@ -2526,6 +2526,25 @@ async function loadDashboardFeed(){
   }
 
   jobs = data || [];
+   
+const dashboardClientIds = [
+  ...new Set(jobs.map(job => job.client_id).filter(Boolean))
+];
+
+let dashboardClients = {};
+
+if (dashboardClientIds.length) {
+  const { data: clientProfiles } = await supabaseClient
+    .from("profiles")
+    .select("id, full_name")
+    .in("id", dashboardClientIds);
+
+  if (clientProfiles) {
+    dashboardClients = Object.fromEntries(
+      clientProfiles.map(p => [p.id, p.full_name])
+    );
+  }
+   }
 
   if(jobs.length === 0){
 
@@ -2540,6 +2559,8 @@ async function loadDashboardFeed(){
   }
 
   feed.innerHTML = jobs.map((job, index) => {
+     const posterName =
+  dashboardClients[job.client_id] || "SkillBridge Client";
 
     const posted = job.created_at
       ? new Date(job.created_at).toLocaleDateString()
@@ -2553,7 +2574,7 @@ async function loadDashboardFeed(){
           <div class="sb-post-avatar">SB</div>
 
           <div>
-            <strong>SkillBridge Opportunity</strong>
+            <strong>${safe(posterName)}</strong>
             <small>${safe(posted)}</small>
           </div>
 
