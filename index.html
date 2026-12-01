@@ -3385,14 +3385,12 @@ if (clientIds.length > 0) {
 
     return;
   }
+list.innerHTML = jobs.map((job,index) => {
 
-
-  list.innerHTML = jobs.map((job,index) => {
+    const posterName =
+      clientsById[job.client_id] || "SkillBridge Client";
 
     return `
-    const posterName =
-  clientsById[job.client_id] || "SkillBridge Client";
-      <div class="card job">
 
         <h3>${safe(job.title)}</h3>
 <p class="small">
