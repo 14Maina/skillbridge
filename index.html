@@ -3352,6 +3352,26 @@ async function loadJobs(){
 
   jobs = data || [];
 
+const clientIds = [
+  ...new Set(jobs.map(job => job.client_id).filter(Boolean))
+];
+
+let clientsById = {};
+
+if (clientIds.length > 0) {
+  const { data: clients, error: clientsError } =
+    await supabaseClient
+      .from("profiles")
+      .select("id, full_name")
+      .in("id", clientIds);
+
+  if (!clientsError && clients) {
+    clientsById = Object.fromEntries(
+      clients.map(client => [client.id, client.full_name])
+    );
+  }
+   }
+   
 
   if(jobs.length === 0){
 
@@ -3370,10 +3390,14 @@ async function loadJobs(){
   list.innerHTML = jobs.map((job,index) => {
 
     return `
+    const posterName =
+  clientsById[job.client_id] || "SkillBridge Client";
       <div class="card job">
 
         <h3>${safe(job.title)}</h3>
-
+<p class="small">
+  Posted by: <strong>${safe(posterName)}</strong>
+</p>
         <p>
           <span class="badge">
             ${safe(job.category)}
