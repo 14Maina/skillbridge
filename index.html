@@ -2461,12 +2461,23 @@ async function openDashboardSection(sectionId) {
     document.getElementById("dashboardFeed").classList.remove("hidden");
     tabs.classList.remove("hidden");
   }
+if (sectionId === "clientJobsSection") {
+  main.classList.remove("hidden");
 
-  if (sectionId === "sbNotifications") {
-    main.classList.remove("hidden");
-    document.getElementById("sbNotifications").classList.remove("hidden");
-    await loadNotifications();
+  const { data: profile } = await supabaseClient
+    .from("profiles")
+    .select("account_type")
+    .eq("id", currentUser.id)
+    .single();
+
+  if (profile?.account_type === "client") {
+    document.getElementById("clientJobsSection").classList.remove("hidden");
+    await loadClientJobs();
+  } else {
+    document.getElementById("workerApplicationsSection").classList.remove("hidden");
+    await loadMyApplications();
   }
+}
 
   if (sectionId === "clientJobsSection") {
     main.classList.remove("hidden");
