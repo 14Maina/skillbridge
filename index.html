@@ -2449,14 +2449,19 @@ async function openDashboardSection(sectionId) {
   if (main) main.classList.add("hidden");
   if (side) side.classList.add("hidden");
 
-  [
-    "dashboardFeed",
-    "sbNotifications",
-    "clientJobsSection",
-    "applicantsSection",
-    "sbProfileCard"
-     "workerApplicationsSection",
-  ].forEach(id => {
+
+[
+  "dashboardFeed",
+  "sbNotifications",
+  "clientJobsSection",
+  "workerApplicationsSection",
+  "applicantsSection",
+  "sbProfileCard"
+].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.classList.add("hidden");
+});
+   
     const el = document.getElementById(id);
     if (el) el.classList.add("hidden");
   });
@@ -2468,29 +2473,30 @@ async function openDashboardSection(sectionId) {
     document.getElementById("dashboardFeed").classList.remove("hidden");
     tabs.classList.remove("hidden");
   }
+
 if (sectionId === "clientJobsSection") {
   main.classList.remove("hidden");
 
-  const { data: profile } = await supabaseClient
+  const { data: profile, error } = await supabaseClient
     .from("profiles")
     .select("account_type")
     .eq("id", currentUser.id)
     .single();
 
-  if (profile?.account_type === "client") {
+  if (error || !profile) {
+    console.error("Unable to load account type:", error);
+    return;
+  }
+
+  if (profile.account_type === "client") {
     document.getElementById("clientJobsSection").classList.remove("hidden");
     await loadClientJobs();
   } else {
     document.getElementById("workerApplicationsSection").classList.remove("hidden");
     await loadMyApplications();
   }
-}
-
-  if (sectionId === "clientJobsSection") {
-    main.classList.remove("hidden");
-    document.getElementById("clientJobsSection").classList.remove("hidden");
-    await loadClientJobs();
-  }
+   }
+                                    
 
   if (sectionId === "applicantsSection") {
     main.classList.remove("hidden");
