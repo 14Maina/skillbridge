@@ -2270,7 +2270,6 @@ textarea::placeholder {
         Do not share sensitive personal information
         unnecessarily.
       </p>
-
       <button class="btn secondary"
               onclick="showPage('home')">
         Back Home
@@ -3803,6 +3802,79 @@ supabaseClient.auth.onAuthStateChange(
   }
 );
 
+async function loadMyApplications() {
+  const list = document.getElementById("workerApplicationsList");
+  if (!list || !currentUser) return;
+
+  list.innerHTML = "<p>Loading applications...</p>";
+
+  const { data: applications, error } = await supabaseClient
+    .from("applications")
+    .select("id, job_id, proposal, status, created_at")
+    .eq("worker_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    list.innerHTML = "<p>Unable to load applications.</p>";
+    return;
+  }
+
+  if (!applications?.length) {
+    list.innerHTML = "<p>You have not applied for any jobs yet.</p>";
+    return;
+  }
+
+  const jobIds = [...new Set(applications.map(a => a.job_id).filter(Boolean))];
+
+  const { data: jobs, error: jobsError } = await supabaseClient
+    .from("jobs")
+    .select("id, title, category, budget, currency, client_id")
+    .in("id", jobIds);
+
+  if (jobsError) {
+    list.innerHTML = "<p>Unable to load job details.</p>";
+    return;
+  }
+
+  const jobsById = Object.fromEntries((jobs || []).map(j => [j.id, j]));
+  const clientIds = [...new Set((jobs || []).map(j => j.client_id).filter(Boolean))];
+
+  let clientsById = {};
+
+  if (clientIds.length) {
+    const { data: clients } = await supabaseClient
+      .from("profiles")
+      .select("id, full_name")
+      .in("id", clientIds);
+
+    clientsById = Object.fromEntries(
+      (clients || []).map(c => [c.id, c.full_name])
+    );
+  }
+
+  list.innerHTML = applications.map(app => {
+    const job = jobsById[app.job_id];
+    if (!job) return "";
+
+    const status = ["pending", "accepted", "rejected"]
+      .includes(String(app.status).toLowerCase())
+      ? String(app.status).toLowerCase()
+      : "pending";
+
+    return `
+      <div class="client-job-card">
+        <h3>${safe(job.title)}</h3>
+        <p>Client: ${safe(clientsById[job.client_id] || "SkillBridge Client")}</p>
+        <p>Category: ${safe(job.category || "Not set")}</p>
+        <p>Budget: ${safe(job.currency || "NGN")} ${safe(job.budget || "0")}</p>
+        <p>Application Status: <strong>${status.toUpperCase()}</strong></p>
+        <p>Your Proposal: ${safe(app.proposal || "")}</p>
+      </div>
+    `;
+  }).join("");
+   }
+   
 /* =========================
    CLIENT MY JOBS & APPLICANTS
 ========================= */
