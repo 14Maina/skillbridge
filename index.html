@@ -1607,6 +1607,66 @@ textarea::placeholder {
 .hidden {
   display: none !important;
    }
+   
+/* SKILLBRIDGE NAVIGATION AND NOTIFICATIONS FIX */
+
+.sb-mobile-nav {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  display: flex !important;
+  justify-content: space-around !important;
+  align-items: center !important;
+  background: #080808 !important;
+  border-top: 1px solid #303030 !important;
+  padding: 8px 4px !important;
+  z-index: 9999 !important;
+}
+
+.sb-mobile-nav button {
+  flex: 1 !important;
+  min-width: 0 !important;
+  min-height: 65px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  padding: 8px 2px !important;
+  background: #1d604b !important;
+  border-radius: 12px !important;
+  color: white !important;
+  font-size: 11px !important;
+  border: 1px solid #39745d !important;
+}
+
+.sb-mobile-nav button span {
+  font-size: 22px !important;
+  color: #edc65a !important;
+}
+
+#page-dashboard {
+  padding-bottom: 100px !important;
+}
+
+#page-notifications {
+  min-height: 100vh;
+  padding: 20px 12px 40px;
+  background: #0b0b0b;
+  color: white;
+}
+
+#page-notifications .card {
+  background: #181818 !important;
+  color: white !important;
+  border: 1px solid #303030 !important;
+}
+
+#fullNotificationsList .card {
+  margin-bottom: 12px;
+   }
    </style>
    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
@@ -2020,8 +2080,7 @@ textarea::placeholder {
 
 <nav class="sb-mobile-nav">
 
-    <button class="selected"
-          onclick="openDashboardSection('dashboardFeed')">
+  <button onclick="openDashboardSection('dashboardFeed')">
     <span>⌂</span>
     Home
   </button>
@@ -2031,26 +2090,23 @@ textarea::placeholder {
     Search
   </button>
 
-<button onclick="openDashboardSection('clientJobsSection')">
-  <span>▣</span>
-  Work
-</button>
-
-  <button onclick="openDashboardSection('applicantsSection')">
-  <span>♙</span>
-  People
+  <button onclick="openDashboardSection('clientJobsSection')">
+    <span>▣</span>
+    Work
   </button>
 
   <button onclick="showPage('postjob')">
     <span>＋</span>
     Post
   </button>
+
   <button onclick="openDashboardSection('sbProfileCard')">
     <span>♙</span>
     Account
   </button>
 
 </nav>
+   
 <footer class="sb-dashboard-footer">
 
   <p>SkillBridge © 2026</p>
@@ -2084,6 +2140,31 @@ textarea::placeholder {
       </button>
     </div>
   </div>
+</section>
+   
+<!-- FULL SCREEN NOTIFICATIONS -->
+
+<section id="page-notifications" class="hidden">
+
+  <div class="container">
+    <div class="card">
+
+      <h2>🔔 Notifications</h2>
+
+      <p id="fullUnreadCount"></p>
+
+      <div id="fullNotificationsList">
+        Loading notifications...
+      </div>
+
+      <button class="btn secondary"
+              onclick="showPage('dashboard')">
+        Back to Dashboard
+      </button>
+
+    </div>
+  </div>
+
 </section>
    
 <!-- PROFILE -->
@@ -2360,7 +2441,12 @@ function message(elementId,text,type="success"){
    PAGE SYSTEM
    ===================================================== */
 
+/* =========================================
+   SKILLBRIDGE PAGE AND DASHBOARD SYSTEM
+========================================= */
+
 function closeDashboardPanels() {
+
   const dashboard = document.getElementById("page-dashboard");
   if (!dashboard) return;
 
@@ -2370,6 +2456,7 @@ function closeDashboardPanels() {
     "dashboardFeed",
     "sbNotifications",
     "clientJobsSection",
+    "workerApplicationsSection",
     "applicantsSection",
     "sbProfileCard"
   ].forEach(id => {
@@ -2378,20 +2465,23 @@ function closeDashboardPanels() {
   });
 
   const tabs = dashboard.querySelector(".sb-feed-tabs");
-  if (tabs) tabs.classList.add("hidden");
-
   const main = dashboard.querySelector(".sb-main-feed");
-  if (main) main.classList.add("hidden");
-
   const side = dashboard.querySelector(".sb-side-column");
+
+  if (tabs) tabs.classList.add("hidden");
+  if (main) main.classList.add("hidden");
   if (side) side.classList.add("hidden");
 }
 
+
+/* PAGE NAVIGATION */
+
 function showPage(page) {
+
   const pages = [
     "home", "login", "register", "dashboard",
     "profile", "jobs", "postjob", "apply",
-    "safety", "messages"
+    "safety", "messages", "notifications"
   ];
 
   pages.forEach(name => {
@@ -2400,47 +2490,62 @@ function showPage(page) {
   });
 
   const target = document.getElementById("page-" + page);
+
   if (target) target.classList.remove("hidden");
 
   if (page === "jobs") loadJobs();
 
-if (page === "dashboard") {
-  closeDashboardPanels();
+  if (page === "dashboard") {
 
-  const dashboard = document.getElementById("page-dashboard");
-  const main = dashboard.querySelector(".sb-main-feed");
-  const tabs = dashboard.querySelector(".sb-feed-tabs");
-  const feed = document.getElementById("dashboardFeed");
+    closeDashboardPanels();
 
-  dashboard.classList.remove("sb-dashboard-panels-closed");
+    const dashboard = document.getElementById("page-dashboard");
+    const main = dashboard.querySelector(".sb-main-feed");
+    const tabs = dashboard.querySelector(".sb-feed-tabs");
+    const feed = document.getElementById("dashboardFeed");
 
-  if (main) main.classList.remove("hidden");
-  if (tabs) tabs.classList.remove("hidden");
-  if (feed) feed.classList.remove("hidden");
+    dashboard.classList.remove("sb-dashboard-panels-closed");
 
-  loadDashboard();
-  loadDashboardFeed();
-}
-   
+    if (main) main.classList.remove("hidden");
+    if (tabs) tabs.classList.remove("hidden");
+    if (feed) feed.classList.remove("hidden");
+
+    loadDashboard();
+    loadDashboardFeed();
+  }
 
   if (page === "profile") loadProfile();
 
   if (page === "postjob") checkCanPostJob();
+
+  if (page === "notifications") loadNotifications();
 }
 
 window.showPage = showPage;
 
+
+/* FULL SCREEN NOTIFICATIONS */
+
 async function openDashboardNotifications() {
-  await openDashboardSection("sbNotifications");
+  showPage("notifications");
 }
 
 window.openDashboardNotifications = openDashboardNotifications;
 
+
+/* DASHBOARD ICONS */
+
 async function openDashboardSection(sectionId) {
+
+  if (!currentUser) {
+    showPage("login");
+    return;
+  }
+
   showPage("dashboard");
 
   const dashboard = document.getElementById("page-dashboard");
-  dashboard.classList.remove("sb-dashboard-panels-closed");
+  if (!dashboard) return;
 
   const main = dashboard.querySelector(".sb-main-feed");
   const side = dashboard.querySelector(".sb-side-column");
@@ -2448,65 +2553,89 @@ async function openDashboardSection(sectionId) {
 
   if (main) main.classList.add("hidden");
   if (side) side.classList.add("hidden");
-
-
-[
-  "dashboardFeed",
-  "sbNotifications",
-  "clientJobsSection",
-  "workerApplicationsSection",
-  "applicantsSection",
-  "sbProfileCard"
-].forEach(id => {
-  const el = document.getElementById(id);
-  if (el) el.classList.add("hidden");
-});
-
   if (tabs) tabs.classList.add("hidden");
 
+  [
+    "dashboardFeed",
+    "sbNotifications",
+    "clientJobsSection",
+    "workerApplicationsSection",
+    "applicantsSection",
+    "sbProfileCard"
+  ].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("hidden");
+  });
+
+  /* HOME */
+
   if (sectionId === "dashboardFeed") {
-    main.classList.remove("hidden");
-    document.getElementById("dashboardFeed").classList.remove("hidden");
-    tabs.classList.remove("hidden");
+
+    if (main) main.classList.remove("hidden");
+    if (tabs) tabs.classList.remove("hidden");
+
+    const feed = document.getElementById("dashboardFeed");
+    if (feed) feed.classList.remove("hidden");
   }
 
-if (sectionId === "clientJobsSection") {
-  main.classList.remove("hidden");
+  /* WORK */
 
-  const { data: profile, error } = await supabaseClient
-    .from("profiles")
-    .select("account_type")
-    .eq("id", currentUser.id)
-    .single();
+  if (sectionId === "clientJobsSection") {
 
-  if (error || !profile) {
-    console.error("Unable to load account type:", error);
-    return;
+    if (main) main.classList.remove("hidden");
+
+    const { data: profile, error } = await supabaseClient
+      .from("profiles")
+      .select("account_type")
+      .eq("id", currentUser.id)
+      .single();
+
+    if (error || !profile) {
+      console.error("Account type error:", error);
+      return;
+    }
+
+    if (profile.account_type === "client") {
+
+      document.getElementById("clientJobsSection")
+        .classList.remove("hidden");
+
+      await loadClientJobs();
+
+    } else {
+
+      document.getElementById("workerApplicationsSection")
+        .classList.remove("hidden");
+
+      await loadMyApplications();
+    }
   }
 
-  if (profile.account_type === "client") {
-    document.getElementById("clientJobsSection").classList.remove("hidden");
-    await loadClientJobs();
-  } else {
-    document.getElementById("workerApplicationsSection").classList.remove("hidden");
-    await loadMyApplications();
-  }
-   }
-                                    
+  /* APPLICANTS */
 
   if (sectionId === "applicantsSection") {
-    main.classList.remove("hidden");
-    document.getElementById("applicantsSection").classList.remove("hidden");
+
+    if (main) main.classList.remove("hidden");
+
+    const applicants = document.getElementById("applicantsSection");
+
+    if (applicants) applicants.classList.remove("hidden");
   }
 
+  /* ACCOUNT */
+
   if (sectionId === "sbProfileCard") {
-    side.classList.remove("hidden");
-    document.getElementById("sbProfileCard").classList.remove("hidden");
+
+    if (side) side.classList.remove("hidden");
+
+    const profileCard = document.getElementById("sbProfileCard");
+
+    if (profileCard) profileCard.classList.remove("hidden");
   }
 }
 
 window.openDashboardSection = openDashboardSection;
-   
+
    
 /* =========================================
    SKILLBRIDGE DASHBOARD JOB FEED
@@ -3681,96 +3810,79 @@ async function submitApplication(){
    LOAD NOTIFICATIONS
 ========================= */
 
-async function loadNotifications(){
+async function loadNotifications() {
 
-  const list =
-    document.getElementById("notificationsList");
+  const list = document.getElementById("notificationsList");
+  const fullList = document.getElementById("fullNotificationsList");
 
-  if(!list || !currentUser) return;
+  if (!currentUser) return;
 
-  const countElement =
-    document.getElementById("unreadNotificationsCount");
+  if (list) list.innerHTML = "<p>Loading notifications...</p>";
+  if (fullList) fullList.innerHTML = "<p>Loading notifications...</p>";
 
-  list.innerHTML =
-    "<p>Loading notifications...</p>";
+  const { data, error } = await supabaseClient
+    .from("notifications")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
 
-  const { data, error } =
-    await supabaseClient
-      .from("notifications")
-      .select("*")
-      .eq("user_id", currentUser.id)
-      .order("created_at", { ascending:false });
-
-  if(error){
-
+  if (error) {
     console.error("Notifications error:", error);
 
-    list.innerHTML =
-      "<p>Unable to load notifications.</p>";
+    if (list) list.innerHTML = "<p>Unable to load notifications.</p>";
+    if (fullList) fullList.innerHTML = "<p>Unable to load notifications.</p>";
 
     return;
   }
 
- if(!data || data.length === 0){
+  const notifications = data || [];
 
-  if(countElement){
-    countElement.textContent = "";
-  }
+  const unreadCount = notifications.filter(
+    n => n.is_read === false
+  ).length;
 
+  const count = document.getElementById("unreadNotificationsCount");
+  const fullCount = document.getElementById("fullUnreadCount");
   const badge = document.getElementById("sbUnreadBadge");
 
-  if(badge){
-    badge.textContent = "0";
-    badge.classList.add("hidden");
+  if (count) count.textContent = unreadCount ? `(${unreadCount})` : "";
+  if (fullCount) fullCount.textContent = unreadCount + " unread notifications";
+
+  if (badge) {
+    badge.textContent = unreadCount;
+    badge.classList.toggle("hidden", unreadCount === 0);
   }
 
-  list.innerHTML =
-    "<p>No notifications yet.</p>";
-
-  return;
- }
-  const unreadCount =
-    data.filter(
-      notification => notification.is_read === false
-    ).length;
-const badge = document.getElementById("sbUnreadBadge");
-
-if(badge){
-  badge.textContent = unreadCount;
-  badge.classList.toggle("hidden", unreadCount === 0);
-   }
-  if(countElement){
-
-    countElement.textContent =
-      unreadCount > 0
-        ? `(${unreadCount})`
-        : "";
-
+  if (!notifications.length) {
+    if (list) list.innerHTML = "<p>No notifications yet.</p>";
+    if (fullList) fullList.innerHTML = "<p>No notifications yet.</p>";
+    return;
   }
 
-  list.innerHTML = data.map(notification => `
-    <div
-      class="card"
-      style="margin-top:10px; cursor:pointer;"
-      onclick="markNotificationAsRead('${notification.id}')"
-    >
+  const html = notifications.map(n => `
 
-      <h4>
-        🔔 ${safe(notification.title)}
-      </h4>
+    <div class="card"
+         style="margin-top:10px;cursor:pointer;"
+         onclick="markNotificationAsRead('${n.id}')">
 
-      <p>
-        ${safe(notification.message)}
-      </p>
+      <h4>🔔 ${safe(n.title)}</h4>
 
-      <small>
-        ${new Date(notification.created_at).toLocaleString()}
-      </small>
+      <p>${safe(n.message)}</p>
+
+      <small>${new Date(n.created_at).toLocaleString()}</small>
+
+      <p>${n.is_read ? "Read" : "Unread"}</p>
 
     </div>
+
   `).join("");
 
-        }
+  if (list) list.innerHTML = html;
+  if (fullList) fullList.innerHTML = html;
+}
+
+window.loadNotifications = loadNotifications;
+     
   
 /* =========================
    MARK NOTIFICATION AS READ
