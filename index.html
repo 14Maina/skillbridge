@@ -2228,6 +2228,10 @@ textarea::placeholder {
                   onclick="showPage('safety')">
             🛡️ Safety Center
           </button>
+           <button class="sb-quick-link"
+        onclick="showPage('skillverification')">
+  ✓ Skill Verification
+           </button>
 
           <button class="sb-quick-link"
                   onclick="logout()">
@@ -2494,7 +2498,47 @@ textarea::placeholder {
   </div>
 
 </section>
+<!-- SKILL VERIFICATION -->
+<section id="page-skillverification" class="hidden">
+  <div class="container">
+    <div class="card">
+      <h2>Skill Verification</h2>
+      <p>Demonstrate your skills with a practical sample. Submissions are reviewed before any score or verification is awarded.</p>
 
+      <div id="skillVerificationMessage"></div>
+
+      <label for="skillAssessmentSelect">Choose a skill assessment</label>
+      <select id="skillAssessmentSelect" onchange="renderSkillAssessmentBrief()">
+        <option value="">Loading assessments...</option>
+      </select>
+
+      <div id="skillAssessmentDescription" class="message" style="margin:12px 0;"></div>
+
+      <label for="skillSubmissionText">Describe your work / practical sample</label>
+      <textarea id="skillSubmissionText" rows="6"
+        placeholder="Explain what you created, the tools you used, and how it demonstrates this skill. Do not include private client information."></textarea>
+
+      <label for="skillPortfolioUrl">Portfolio or sample link (optional)</label>
+      <input id="skillPortfolioUrl" type="url"
+        placeholder="https://example.com/your-work">
+
+      <button class="btn" onclick="submitSkillAssessment()">
+        Submit for Review
+      </button>
+
+      <button class="btn secondary" onclick="showPage('dashboard')">
+        Back to Dashboard
+      </button>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h3>My Skill Submissions</h3>
+      <div id="skillSubmissionHistory">
+        <p>Loading your submissions...</p>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- SAFETY -->
 
@@ -2647,7 +2691,7 @@ function showPage(page) {
   const pages = [
     "home", "login", "register", "dashboard",
     "profile", "jobs", "postjob", "apply",
-    "safety", "messages", "notifications"
+    "safety", "messages", "notifications", "skillverification"
   ];
 
   pages.forEach(name => {
@@ -2688,6 +2732,7 @@ window.skillBridgeDashboardLoad = Promise.all([
   if (page === "postjob") checkCanPostJob();
 
   if (page === "notifications") loadNotifications();
+if (page === "skillverification") loadSkillVerification();
 }
 
 window.showPage = showPage;
@@ -4540,7 +4585,371 @@ function hideSkillBridgeLoader() {
     loader.classList.add("sb-loader-hidden");
   }
 }
+/* =====================================================
+   SKILL VERIFICATION
+===================================================== */
 
+let skillAssessmentsCache = [];
+
+async function loadSkillVerification() {
+
+  if (!currentUser) {
+    showPage("login");
+    return;
+  }
+
+  const select =
+    document.getElementById("skillAssessmentSelect");
+
+  const history =
+    document.getElementById("skillSubmissionHistory");
+
+  if (select) {
+    select.innerHTML =
+      '<option value="">Loading...</option>';
+  }
+
+  if (history) {
+    history.textContent =
+      "Loading your submissions...";
+  }
+
+  const {
+    data: assessments,
+    error: assessmentError
+  } = await supabaseClient
+    .from("skill_assessments")
+    .select("id,title,description,assessment_type,max_score,passing_score,skills(name)")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false });
+
+  if (assessmentError) {
+
+    console.error(
+      "Skill assessments error:",
+      assessmentError
+    );
+
+    message(
+      "skillVerificationMessage",
+      "Could not load assessments. Please refresh and try again.",
+      "error"
+    );
+
+    if (select) {
+      select.innerHTML =
+        '<option value="">Assessments unavailable</option>';
+    }
+
+    return;
+  }
+
+  skillAssessmentsCache = assessments || [];
+
+  if (select) {
+
+    if (!skillAssessmentsCache.length) {
+
+      select.innerHTML =
+        '<option value="">No active assessments yet</option>';
+
+    } else {
+
+      select.innerHTML =
+        '<option value="">Choose a skill...</option>' +
+
+        skillAssessmentsCache.map(item =>
+
+          '<option value="' + safe(item.id) + '">' +
+          safe(
+            item.skills && item.skills.name
+              ? item.skills.name
+              : item.title
+          ) +
+          '</option>'
+
+        ).join("");
+    }
+  }
+
+  renderSkillAssessmentBrief();
+
+  const {
+    data: submissions,
+    error: submissionError
+  } = await supabaseClient
+    .from("skill_submissions")
+    .select("id,status,score,feedback,submitted_at,created_at,skill_assessments(title,skills(name))")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (submissionError) {
+
+    console.error(
+      "Skill submissions error:",
+      submissionError
+    );
+
+    if (history) {
+      history.innerHTML =
+        "<p>Could not load submission history.</p>";
+    }
+
+    return;
+  }
+
+  if (!history) return;
+
+  if (!submissions || !submissions.length) {
+
+    history.innerHTML =
+      "<p>You have not submitted any skill assessments yet.</p>";
+
+    return;
+  }
+
+  history.innerHTML = submissions.map(item => {
+
+    const assessment =
+      item.skill_assessments || {};
+
+    const skill =
+      assessment.skills || {};
+
+    const title =
+      skill.name ||
+      assessment.title ||
+      "Skill assessment";
+
+    const dateValue =
+      item.submitted_at || item.created_at;
+
+    const dateText =
+      dateValue
+        ? new Date(dateValue).toLocaleDateString()
+        : "";
+
+    const scoreText =
+      item.score === null || item.score === undefined
+        ? "Pending review"
+        : "Score: " + safe(item.score) + "/100";
+
+    return `
+      <div class="card" style="margin:10px 0;padding:12px;">
+
+        <strong>${safe(title)}</strong>
+
+        <p>
+          Status:
+          ${safe(String(item.status || "").replaceAll("_", " "))}
+        </p>
+
+        <p>${scoreText}</p>
+
+        ${
+          item.feedback
+            ? "<p>Reviewer feedback: " +
+              safe(item.feedback) +
+              "</p>"
+            : ""
+        }
+
+        <small>${safe(dateText)}</small>
+
+      </div>
+    `;
+
+  }).join("");
+}
+
+
+/* SHOW ASSESSMENT INSTRUCTIONS */
+
+function renderSkillAssessmentBrief() {
+
+  const select =
+    document.getElementById("skillAssessmentSelect");
+
+  const brief =
+    document.getElementById("skillAssessmentDescription");
+
+  if (!select || !brief) return;
+
+  const selected =
+    skillAssessmentsCache.find(
+      item => item.id === select.value
+    );
+
+  if (!selected) {
+
+    brief.textContent =
+      "Choose an assessment to see its instructions.";
+
+    return;
+  }
+
+  const skill =
+    selected.skills || {};
+
+  brief.textContent =
+    (skill.name || selected.title) +
+    " — " +
+    (
+      selected.description ||
+      "Submit a practical sample for review."
+    ) +
+    " Passing score: " +
+    selected.passing_score +
+    "/" +
+    selected.max_score +
+    ".";
+}
+
+
+/* SUBMIT SKILL ASSESSMENT */
+
+async function submitSkillAssessment() {
+
+  if (!currentUser) {
+    showPage("login");
+    return;
+  }
+
+  const select =
+    document.getElementById("skillAssessmentSelect");
+
+  const textInput =
+    document.getElementById("skillSubmissionText");
+
+  const urlInput =
+    document.getElementById("skillPortfolioUrl");
+
+  const assessmentId =
+    select ? select.value : "";
+
+  const submissionText =
+    textInput ? textInput.value.trim() : "";
+
+  const fileUrl =
+    urlInput ? urlInput.value.trim() : "";
+
+  if (!assessmentId) {
+
+    message(
+      "skillVerificationMessage",
+      "Please choose a skill assessment.",
+      "error"
+    );
+
+    return;
+  }
+
+  if (submissionText.length < 30) {
+
+    message(
+      "skillVerificationMessage",
+      "Please describe your practical work in at least 30 characters.",
+      "error"
+    );
+
+    return;
+  }
+
+  if (fileUrl) {
+
+    try {
+
+      const parsedUrl =
+        new URL(fileUrl);
+
+      if (
+        parsedUrl.protocol !== "https:" &&
+        parsedUrl.protocol !== "http:"
+      ) {
+        throw new Error("Invalid URL");
+      }
+
+    } catch (error) {
+
+      message(
+        "skillVerificationMessage",
+        "Please enter a valid portfolio link beginning with http:// or https://.",
+        "error"
+      );
+
+      return;
+    }
+  }
+
+  const button =
+    document.querySelector(
+      '#page-skillverification button[onclick="submitSkillAssessment()"]'
+    );
+
+  if (button) {
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+  }
+
+  const { error } =
+    await supabaseClient
+      .from("skill_submissions")
+      .insert({
+
+        assessment_id: assessmentId,
+
+        user_id: currentUser.id,
+
+        submission_text: submissionText,
+
+        file_url: fileUrl || null,
+
+        status: "submitted",
+
+        submitted_at: new Date().toISOString()
+
+      });
+
+  if (button) {
+
+    button.disabled = false;
+    button.textContent = "Submit for Review";
+  }
+
+  if (error) {
+
+    console.error(
+      "Skill submission error:",
+      error
+    );
+
+    message(
+      "skillVerificationMessage",
+      "Submission failed. Please check your connection and try again.",
+      "error"
+    );
+
+    return;
+  }
+
+  message(
+    "skillVerificationMessage",
+    "Your work has been submitted. It will be reviewed before a score or verification is awarded.",
+    "success"
+  );
+
+  if (textInput) {
+    textInput.value = "";
+  }
+
+  if (urlInput) {
+    urlInput.value = "";
+  }
+
+  await loadSkillVerification();
+   }
+   
 /* START APP */
 
 loadSession()
