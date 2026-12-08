@@ -986,6 +986,50 @@ header nav button:hover {
   }
    }
    
+/* SKILLBRIDGE DARK DASHBOARD STATISTICS */
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.dashboard-stats .stat-card {
+  background: #171d1a !important;
+  color: #ffffff !important;
+  border: 1px solid #285541 !important;
+  border-radius: 15px;
+  padding: 16px;
+  box-shadow: 0 5px 18px rgba(0,0,0,.2);
+}
+
+.dashboard-stats .stat-card h3 {
+  color: #edc65a !important;
+  font-size: 26px;
+}
+
+.dashboard-stats .stat-card p {
+  color: #d0d8d3 !important;
+  font-size: 12px;
+}
+
+.dashboard-stats .stat-icon {
+  background: #1d604b !important;
+  color: #edc65a !important;
+  border-radius: 12px;
+}
+
+@media(max-width:380px) {
+  .dashboard-stats {
+    gap: 8px;
+  }
+
+  .dashboard-stats .stat-card {
+    padding: 12px;
+  }
+   }
+   
 /* =================================
    SKILLBRIDGE SOCIAL DASHBOARD
 ================================= */
@@ -2013,6 +2057,34 @@ textarea::placeholder {
 
     <div id="dashboardMessage"></div>
 
+<div id="dashboardStats" class="dashboard-stats">
+
+  <div class="stat-card">
+    <div class="stat-icon">💼</div>
+    <h3 id="statTotalJobs">0</h3>
+    <p>Total Jobs</p>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon">👥</div>
+    <h3 id="statApplicants">0</h3>
+    <p>Applicants</p>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon">🔓</div>
+    <h3 id="statOpenJobs">0</h3>
+    <p>Open Jobs</p>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon">✅</div>
+    <h3 id="statCompleted">0</h3>
+    <p>Completed Jobs</p>
+  </div>
+
+</div>
+     
     <div class="sb-feed-layout">
 
       <!-- MAIN FEED -->
@@ -3003,6 +3075,7 @@ async function loadDashboard(){
       : '<span class="message error">⚠️ Profile Incomplete</span>';
   }
 
+  await loadDashboardStats();
 }
    
    /* =========================
