@@ -2228,7 +2228,10 @@ textarea::placeholder {
                   onclick="showPage('postjob')">
             ＋ Post Job
           </button>
-
+<button class="sb-quick-link"
+        onclick="showPage('payments')">
+  💳 Payments & Transactions
+</button>
           <button class="sb-quick-link"
                   onclick="showPage('safety')">
             🛡️ Safety Center
@@ -2540,7 +2543,27 @@ textarea::placeholder {
     </div>
   </div>
 </section>
+<!-- PAYMENTS -->
+<section id="page-payments" class="hidden">
+  <div class="container">
+    <div class="card">
+      <h2>Payments & Transactions</h2>
+      <p>Secure payments powered by Paystack.</p>
 
+      <div id="paymentMessage"></div>
+
+      <div id="transactionsList">
+        Loading transactions...
+      </div>
+
+      <button class="btn secondary"
+              onclick="showPage('dashboard')">
+        Back to Dashboard
+      </button>
+    </div>
+  </div>
+</section>
+   
 <!-- SAFETY -->
 
 <section id="page-safety" class="hidden">
@@ -2692,7 +2715,7 @@ function showPage(page) {
   const pages = [
     "home", "login", "register", "dashboard",
     "profile", "jobs", "postjob", "apply",
-    "safety", "messages", "notifications", "skillverification"
+    "safety", "messages", "notifications", "skillverification", "payments"
   ];
 
   pages.forEach(name => {
@@ -4317,6 +4340,14 @@ list.innerHTML = jobs.map(job => {
         onclick="loadApplicants('${job.id}')">
         👥 View Applicants
       </button>
+${["assigned", "in_progress"].includes(
+  String(job.status || "").toLowerCase()
+) ? `
+  <button class="btn"
+    onclick="startJobPayment('${job.id}')">
+    💳 Pay for this Job
+  </button>
+` : ""}
 
     </div>
   `;
@@ -4951,7 +4982,173 @@ async function submitSkillAssessment() {
 
   await loadSkillVerification();
    }
-   
+   /* =====================================================
+   SKILLBRIDGE PAYMENTS - PAYSTACK
+===================================================== */
+
+async function startJobPayment(jobId) {
+  if (!currentUser) {
+    showPage("login");
+    return;
+  }
+
+  const confirmed = confirm(
+    "Continue to Paystack to pay the agreed job budget? " +
+    "The service fee is currently ₦0."
+  );
+
+  if (!confirmed) return;
+
+  const { data, error } =
+    await supabaseClient.functions.invoke(
+      "paystack-payment",
+      {
+        body: {
+          action: "initialize",
+          job_id: jobId,
+          callback_url:
+            window.location.origin +
+            window.location.pathname
+        }
+      }
+    );
+
+  if (error || !data || !data.authorization_url) {
+    console.error("Payment error:", error || data);
+
+    alert(
+      data?.error ||
+      error?.message ||
+      "Could not start payment. Check Paystack configuration."
+    );
+    return;
+  }
+
+  window.location.href = data.authorization_url;
+}
+
+
+async function loadMyTransactions() {
+  const list =
+    document.getElementById("transactionsList");
+
+  if (!list || !currentUser) return;
+
+  list.textContent = "Loading transactions...";
+
+  const { data, error } = await supabaseClient
+    .from("transactions")
+    .select(
+      "id,job_id,amount,service_fee,currency,status,payment_reference,created_at,verified_at"
+    )
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    list.textContent =
+      "Unable to load transactions.";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "No transactions yet.";
+    return;
+  }
+
+  list.innerHTML = data.map(tx => `
+    <div class="card"
+         style="margin:12px 0;padding:15px;">
+
+      <strong>
+        ${safe(tx.currency || "NGN")}
+        ${safe(Number(tx.amount || 0).toLocaleString())}
+      </strong>
+
+      <p>
+        Service fee:
+        ${safe(tx.currency || "NGN")}
+        ${safe(Number(tx.service_fee || 0).toLocaleString())}
+      </p>
+
+      <p>
+        Status:
+        <strong>
+          ${safe(String(tx.status || "pending").toUpperCase())}
+        </strong>
+      </p>
+
+      <p>
+        Reference:
+        ${safe(tx.payment_reference || "Pending")}
+      </p>
+
+      <small>
+        ${safe(
+          tx.created_at
+            ? new Date(tx.created_at).toLocaleString()
+            : ""
+        )}
+      </small>
+    </div>
+  `).join("");
+}
+
+
+async function handlePaystackReturn() {
+  const params =
+    new URLSearchParams(window.location.search);
+
+  const reference = params.get("reference");
+
+  if (!reference || !currentUser) return;
+
+  window.history.replaceState(
+    {},
+    document.title,
+    window.location.pathname
+  );
+
+  showPage("payments");
+
+  message(
+    "paymentMessage",
+    "Verifying your payment with Paystack...",
+    "success"
+  );
+
+  const { data, error } =
+    await supabaseClient.functions.invoke(
+      "paystack-payment",
+      {
+        body: {
+          action: "verify",
+          reference: reference
+        }
+      }
+    );
+
+  if (error || !data?.success) {
+    console.error(
+      "Payment verification error:",
+      error || data
+    );
+
+    message(
+      "paymentMessage",
+      data?.error ||
+      "Payment has not been verified. Please check transaction status.",
+      "error"
+    );
+  } else {
+    message(
+      "paymentMessage",
+      "Payment successfully verified.",
+      "success"
+    );
+  }
+
+  await loadMyTransactions();
+   }
 /* START APP */
 
 loadSession()
@@ -4963,7 +5160,7 @@ loadSession()
       if (window.skillBridgeDashboardLoad) {
         await window.skillBridgeDashboardLoad;
       }
-
+await handlePaystackReturn();
     } else {
       showPage("login");
     }
