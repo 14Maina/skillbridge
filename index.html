@@ -2604,8 +2604,11 @@ function showPage(page) {
     if (tabs) tabs.classList.remove("hidden");
     if (feed) feed.classList.remove("hidden");
 
-    loadDashboard();
-    loadDashboardFeed();
+    
+window.skillBridgeDashboardLoad = Promise.all([
+  loadDashboard(),
+  loadDashboardFeed()
+]);
   }
 
   if (page === "profile") loadProfile();
@@ -4464,11 +4467,28 @@ function hideSkillBridgeLoader() {
 
 /* START APP */
 
+/* SKILLBRIDGE LOADING CONTROL */
+
+function hideSkillBridgeLoader() {
+  const loader = document.getElementById("skillBridgeLoader");
+
+  if (loader) {
+    loader.classList.add("sb-loader-hidden");
+  }
+}
+
+/* START APP */
+
 loadSession()
-  .then(() => {
+  .then(async () => {
 
     if (currentUser) {
       showPage("dashboard");
+
+      if (window.skillBridgeDashboardLoad) {
+        await window.skillBridgeDashboardLoad;
+      }
+
     } else {
       showPage("login");
     }
@@ -4486,7 +4506,6 @@ loadSession()
     hideSkillBridgeLoader();
 
   });
-   
 </script>
    
 <script>
