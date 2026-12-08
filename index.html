@@ -3084,16 +3084,17 @@ async function loadDashboardStats(){
     totalJobs = applicationList.length;
 
     applicants = applicationList.filter(
-      a => a.status === "accepted"
+      a => String(a.status).toLowerCase() === "accepted"
     ).length;
 
     openJobs = applicationList.filter(
-      a => a.status === "pending"
+      a => String(a.status).toLowerCase() === "pending"
     ).length;
 
     completedJobs = applicationList.filter(
-      a => a.status === "rejected"
+      a => String(a.status).toLowerCase() === "rejected"
     ).length;
+           
   }
 
   document.getElementById("statTotalJobs")
