@@ -3317,6 +3317,155 @@ if (dashboardClientIds.length) {
 
    }
    
+/* SKILLBRIDGE ADMIN DASHBOARD LOGIC */
+
+let skillBridgeIsAdmin = false;
+let adminSubmissionCache = [];
+
+async function checkSkillBridgeAdmin() {
+  skillBridgeIsAdmin = false;
+
+  if (!currentUser) return false;
+
+  const { data, error } = await supabaseClient.rpc("is_admin");
+
+  if (error) {
+    console.error("Admin check:", error);
+    return false;
+  }
+
+  skillBridgeIsAdmin = data === true;
+
+  const adminLink = document.getElementById("adminDashboardLink");
+  if (adminLink) {
+    adminLink.classList.toggle("hidden", !skillBridgeIsAdmin);
+  }
+
+  return skillBridgeIsAdmin;
+}
+
+async function loadAdminDashboard() {
+  if (!await checkSkillBridgeAdmin()) {
+    alert("Admin access required.");
+    return;
+  }
+
+  const list = document.getElementById("adminReviewList");
+
+  if (list) {
+    list.innerHTML = "Loading submissions...";
+  }
+
+  const [members, submissions, pending, verified] =
+    await Promise.all([
+      supabaseClient.from("profiles")
+        .select("id", { count: "exact", head: true }),
+
+      supabaseClient.from("skill_submissions")
+        .select("id", { count: "exact", head: true }),
+
+      supabaseClient.from("skill_submissions")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "submitted"),
+
+      supabaseClient.from("user_skills")
+        .select("id", { count: "exact", head: true })
+        .eq("is_verified", true)
+    ]);
+
+  document.getElementById("adminTotalMembers").textContent =
+    members.count ?? "—";
+
+  document.getElementById("adminTotalSubmissions").textContent =
+    submissions.count ?? "—";
+
+  document.getElementById("adminPendingReviews").textContent =
+    pending.count ?? "—";
+
+  document.getElementById("adminVerifiedSkills").textContent =
+    verified.count ?? "—";
+
+  await loadAdminReviews();
+}
+
+async function loadAdminReviews() {
+  if (!skillBridgeIsAdmin) return;
+
+  const list = document.getElementById("adminReviewList");
+
+  const { data, error } = await supabaseClient
+    .from("skill_submissions")
+    .select(`
+      id,
+      user_id,
+      submission_text,
+      file_url,
+      status,
+      score,
+      feedback,
+      created_at,
+      skill_assessments (
+        title,
+        passing_score,
+        skills (name)
+      )
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    list.textContent = "Unable to load submissions.";
+    return;
+  }
+
+  adminSubmissionCache = data || [];
+
+  if (!data.length) {
+    list.textContent = "No submissions available.";
+    return;
+  }
+
+  const userIds = [...new Set(data.map(x => x.user_id))];
+
+  const { data: profiles } = await supabaseClient
+    .from("profiles")
+    .select("id, full_name")
+    .in("id", userIds);
+
+  const names = {};
+  (profiles || []).forEach(p => names[p.id] = p.full_name);
+
+  list.innerHTML = data.map(item => {
+    const name = names[item.user_id] || "Worker";
+    const skill = item.skill_assessments?.skills?.name || "Skill";
+    const link = item.file_url
+      ? `<a href="${escapeAdminText(item.file_url)}"
+           target="_blank" rel="noopener noreferrer">Open Sample</a>`
+      : "No portfolio link";
+
+    return `
+      <article class="admin-review-card">
+        <h3>${escapeAdminText(skill)}</h3>
+        <p>Worker: ${escapeAdminText(name)}</p>
+        <p>Status: ${escapeAdminText(item.status)}</p>
+        <p>${escapeAdminText(item.submission_text || "")}</p>
+        <p>${link}</p>
+        <p>Score: ${item.score ?? "Not reviewed"}</p>
+      </article>
+    `;
+  }).join("");
+}
+
+function escapeAdminText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[ch]);
+   }
+   
 /* =====================================================
    AUTH STATE
    ===================================================== */
