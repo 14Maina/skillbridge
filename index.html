@@ -2526,6 +2526,87 @@ textarea::placeholder {
 </footer>
 </section>
 
+<!-- SKILLBRIDGE ADMIN DASHBOARD -->
+<section id="page-admin" class="hidden">
+  <div class="admin-shell">
+
+    <aside class="admin-sidebar">
+      <div class="admin-brand">SkillBridge</div>
+      <small>ADMINISTRATION</small>
+
+      <nav>
+        <button class="active" onclick="loadAdminDashboard()">
+          ▦ Overview
+        </button>
+        <button onclick="loadAdminReviews()">
+          ✓ Skill Reviews
+        </button>
+        <button onclick="showPage('dashboard')">
+          ← Main Dashboard
+        </button>
+        <button onclick="logout()">
+          ↪ Logout
+        </button>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+
+      <div class="admin-topbar">
+        <div>
+          <h1>Admin Dashboard</h1>
+          <p>Manage SkillBridge verification and members.</p>
+        </div>
+
+        <button onclick="loadAdminDashboard()">
+          ↻ Refresh
+        </button>
+      </div>
+
+      <div id="adminMessage"></div>
+
+      <div class="admin-stat-grid">
+
+        <div class="admin-stat">
+          <span>Total Members</span>
+          <strong id="adminTotalMembers">—</strong>
+        </div>
+
+        <div class="admin-stat">
+          <span>Skill Submissions</span>
+          <strong id="adminTotalSubmissions">—</strong>
+        </div>
+
+        <div class="admin-stat">
+          <span>Pending Reviews</span>
+          <strong id="adminPendingReviews">—</strong>
+        </div>
+
+        <div class="admin-stat">
+          <span>Verified Skills</span>
+          <strong id="adminVerifiedSkills">—</strong>
+        </div>
+
+      </div>
+
+      <section class="admin-panel">
+        <h2>Skill Verification Reviews</h2>
+
+        <p class="admin-panel-sub">
+          Review submitted work, assess portfolios and award scores.
+        </p>
+
+        <div id="adminReviewList">
+          <div class="admin-empty">
+            No submissions loaded yet.
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+             </section>
+   
 <!-- MESSAGES PAGE -->
 
 <section id="page-messages" class="hidden">
