@@ -3023,12 +3023,17 @@ function closeDashboardPanels() {
 
 /* PAGE NAVIGATION */
 
-function showPage(page) {
+function showPage(page) {if (page === "admin" && !skillBridgeIsAdmin) {
+  showPage("dashboard");
+  alert("Admin access required.");
+  return;
+   }
 
   const pages = [
     "home", "login", "register", "dashboard",
     "profile", "jobs", "postjob", "apply",
-    "safety", "messages", "notifications", "skillverification", "payments"
+"safety", "messages", "notifications",
+"skillverification", "payments", "admin"
   ];
 
   pages.forEach(name => {
@@ -3482,12 +3487,14 @@ async function loadSession(){
     return;
   }
 
-  currentUser = data.session
-    ? data.session.user
-    : null;
-
-  await refreshUI();
-}
+  if(currentUser){
+  await loadCurrentProfile();
+  await loadNotifications();
+  await checkSkillBridgeAdmin();
+}else{
+  currentProfile = null;
+  skillBridgeIsAdmin = false;
+   }
 
 async function refreshUI(){
 
