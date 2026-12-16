@@ -3498,12 +3498,14 @@ async function loadSession(){
 
 async function refreshUI(){
 
-  if(currentUser){
-    await loadCurrentProfile();
-    await loadNotifications();
-  }else{
-    currentProfile = null;
-  }
+if(currentUser){
+  await loadCurrentProfile();
+  await loadNotifications();
+  await checkSkillBridgeAdmin();
+}else{
+  currentProfile = null;
+  skillBridgeIsAdmin = false;
+       }
 
 }
 
